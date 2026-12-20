@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bisbisi-repairs",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // Scripts, styles and photos skip the Worker. Pages go through it for link previews and security headers.
+  "assets": { "directory": "../client/dist", "binding": "ASSETS", "run_worker_first": ["/*", "!/assets/*", "!/photos/*"] },
+  // The whole shop, code and SQLite data, is one Durable Object.
+  "durable_objects": { "bindings": [{ "name": "SHOP", "class_name": "Shop" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Shop"] }],
+  "observability": { "enabled": true },
+  "vars": { "MPESA_MODE": "mock", "SMS_MODE": "mock" }
+  // MPESA_MODE "sandbox" also needs these, set with `npx wrangler secret put NAME`:
+  //   MPESA_CONSUMER_KEY, MPESA_CONSUMER_SECRET, MPESA_PASSKEY, MPESA_CALLBACK_URL, MPESA_CALLBACK_TOKEN
+  // SMS_MODE "sandbox" also needs AT_API_KEY.
+}
